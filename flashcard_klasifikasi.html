@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Klasifikasi Benda – Anak 4–5 Tahun</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #4FC3F7;
+    --sun: #FFD54F;
+    --grass: #81C784;
+    --coral: #FF7043;
+    --lavender: #CE93D8;
+    --cream: #FFF8E1;
+    --text-dark: #2E3A59;
+    --text-mid: #5A6A8A;
+    --white: #FFFFFF;
+    --card-radius: 28px;
+    --shadow: 0 8px 32px rgba(46,58,89,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #E3F2FD 0%, #FFF8E1 50%, #F3E5F5 100%);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+    color: var(--text-dark);
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .page-header .badge {
+    display: inline-block;
+    background: var(--coral);
+    color: #fff;
+    font-family: 'Baloo 2', cursive;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 18px;
+    border-radius: 30px;
+    margin-bottom: 10px;
+  }
+  .page-header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 800;
+    color: var(--text-dark);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .page-header h1 span { color: var(--coral); }
+  .page-header p {
+    font-size: 15px;
+    color: var(--text-mid);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* ── CATEGORY TABS ── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    padding: 10px 22px;
+    border-radius: 50px;
+    border: 2.5px solid transparent;
+    font-family: 'Baloo 2', cursive;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    background: #fff;
+    color: var(--text-mid);
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .tab-btn.active, .tab-btn:hover {
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.15);
+  }
+  .tab-btn[data-cat="semua"].active   { background: var(--text-dark); }
+  .tab-btn[data-cat="buah"].active    { background: var(--coral); }
+  .tab-btn[data-cat="hewan"].active   { background: var(--grass); }
+  .tab-btn[data-cat="warna"].active   { background: var(--lavender); }
+  .tab-btn[data-cat="bentuk"].active  { background: var(--sky); }
+
+  /* ── GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .25s, box-shadow .25s;
+    perspective: 800px;
+    position: relative;
+    animation: pop-in .4s ease both;
+  }
+  .card:hover { transform: translateY(-6px) rotate(-1deg); box-shadow: 0 16px 40px rgba(46,58,89,.18); }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(.85) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .card.hidden { display: none; }
+
+  .card-inner {
+    padding: 22px 16px 18px;
+    text-align: center;
+  }
+  .card-emoji {
+    font-size: 64px;
+    line-height: 1;
+    margin-bottom: 12px;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.12));
+    transition: transform .3s;
+  }
+  .card:hover .card-emoji { transform: scale(1.12) rotate(5deg); }
+  .card-name {
+    font-family: 'Baloo 2', cursive;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .card-sub {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: .7;
+  }
+
+  /* color accent bar per category */
+  .card::before {
+    content: '';
+    display: block;
+    height: 8px;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+  }
+  .card[data-cat="buah"]::before   { background: linear-gradient(90deg, var(--coral), #FFAB40); }
+  .card[data-cat="hewan"]::before  { background: linear-gradient(90deg, var(--grass), #AED581); }
+  .card[data-cat="warna"]::before  { background: linear-gradient(90deg, var(--lavender), #F48FB1); }
+  .card[data-cat="bentuk"]::before { background: linear-gradient(90deg, var(--sky), #81D4FA); }
+
+  /* ── CATEGORY LABEL ── */
+  .cat-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 12px;
+    border-radius: 20px;
+    color: #fff;
+    margin-top: 8px;
+  }
+  [data-cat="buah"]  .cat-label { background: var(--coral); }
+  [data-cat="hewan"] .cat-label { background: var(--grass); }
+  [data-cat="warna"] .cat-label { background: var(--lavender); }
+  [data-cat="bentuk"].cat-label { background: var(--sky); }
+  [data-cat="bentuk"] .cat-label { background: var(--sky); color: var(--text-dark); }
+
+  /* ── FLIP REVEAL ── */
+  .card-back {
+    display: none;
+    background: var(--cream);
+    padding: 16px;
+    border-top: 2px dashed #E0E0E0;
+    font-size: 14px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .card.flipped .card-back { display: block; }
+
+  /* ── SCORE BAR ── */
+  .score-bar {
+    text-align: center;
+    margin: 0 auto 24px;
+    max-width: 400px;
+  }
+  .score-bar p { font-size: 14px; color: var(--text-mid); margin-bottom: 6px; }
+  .progress-track {
+    background: #E0E0E0;
+    border-radius: 10px;
+    height: 12px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--coral), #FFAB40);
+    border-radius: 10px;
+    transition: width .5s ease;
+    width: 0%;
+  }
+
+  /* ── INSTRUCTION BOX ── */
+  .instruction {
+    background: #fff;
+    border-left: 5px solid var(--coral);
+    border-radius: 0 16px 16px 0;
+    padding: 14px 20px;
+    max-width: 680px;
+    margin: 0 auto 28px;
+    font-size: 14px;
+    color: var(--text-mid);
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .instruction strong { color: var(--coral); font-weight: 700; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 13px;
+    color: var(--text-mid);
+    opacity: .7;
+  }
+
+  @media print {
+    body { background: white; padding: 10px; }
+    .tabs, .instruction, .score-bar { display: none; }
+    .card { break-inside: avoid; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+    .card-back { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="badge">🎓 Bahan Ajar · Usia 4–5 Tahun</div>
+  <h1>Yuk, Kita <span>Mengelompokkan</span><br>Benda! 🌈</h1>
+  <p>Belajar klasifikasi dengan cara yang menyenangkan — klik kartu untuk tahu lebih banyak!</p>
+</div>
+
+<div class="instruction">
+  <strong>Cara Bermain:</strong> Klik salah satu kartu untuk melihat penjelasannya. Gunakan tombol kategori di atas untuk memfilter. Cetak halaman ini untuk digunakan secara offline!
+</div>
+
+<div class="score-bar">
+  <p>Kartu yang sudah dilihat: <span id="seen-count">0</span> / <span id="total-count">0</span></p>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-cat="semua">🌟 Semua</button>
+  <button class="tab-btn" data-cat="buah">🍎 Buah</button>
+  <button class="tab-btn" data-cat="hewan">🐶 Hewan</button>
+  <button class="tab-btn" data-cat="warna">🎨 Warna</button>
+  <button class="tab-btn" data-cat="bentuk">🔵 Bentuk</button>
+</div>
+
+<div class="cards-grid" id="cards-grid">
+
+  <!-- BUAH -->
+  <div class="card" data-cat="buah">
+    <div class="card-inner">
+      <span class="card-emoji">🍎</span>
+      <div class="card-name">Apel</div>
+      <div class="cat-label">Buah</div>
+    </div>
+    <div class="card-back">Apel adalah buah. Bentuknya bulat dan warnanya bisa merah atau hijau. Apel tumbuh di pohon dan rasanya manis-asam. <br><br>📌 <em>"Apel termasuk kelompok apa?"</em></div>
+  </div>
+
+  <div class="card" data-cat="buah">
+    <div class="card-inner">
+      <span class="card-emoji">🍌</span>
+      <div class="card-name">Pisang</div>
+      <div class="cat-label">Buah</div>
+    </div>
+    <div class="card-back">Pisang adalah buah. Bentuknya panjang melengkung dan warnanya kuning. Pisang rasanya manis dan bisa dimakan langsung. <br><br>📌 <em>"Pisang dan apel sama-sama apa?"</em></div>
+  </div>
+
+  <div class="card" data-cat="buah">
+    <div class="card-inner">
+      <span class="card-emoji">🍊</span>
+      <div class="card-name">Jeruk</div>
+      <div class="cat-label">Buah</div>
+    </div>
+    <div class="card-back">Jeruk adalah buah. Warnanya oranye dan aromanya segar. Jeruk mengandung vitamin C yang baik untuk tubuh. <br><br>📌 <em>"Apakah jeruk termasuk buah atau hewan?"</em></div>
+  </div>
+
+  <!-- HEWAN -->
+  <div class="card" data-cat="hewan">
+    <div class="card-inner">
+      <span class="card-emoji">🐶</span>
+      <div class="card-name">Anjing</div>
+      <div class="cat-label">Hewan</div>
+    </div>
+    <div class="card-back">Anjing adalah hewan peliharaan. Ia bisa berlari, menggonggong, dan makan makanan hewan. Anjing suka bermain dengan manusia. <br><br>📌 <em>"Anjing termasuk kelompok apa?"</em></div>
+  </div>
+
+  <div class="card" data-cat="hewan">
+    <div class="card-inner">
+      <span class="card-emoji">🐱</span>
+      <div class="card-name">Kucing</div>
+      <div class="cat-label">Hewan</div>
+    </div>
+    <div class="card-back">Kucing adalah hewan peliharaan. Suaranya "meong" dan ia suka tidur serta bermain. Bulunya lembut dan bisa berbagai warna. <br><br>📌 <em>"Kucing dan anjing sama-sama apa?"</em></div>
+  </div>
+
+  <div class="card" data-cat="hewan">
+    <div class="card-inner">
+      <span class="card-emoji">🐟</span>
+      <div class="card-name">Ikan</div>
+      <div class="cat-label">Hewan</div>
+    </div>
+    <div class="card-back">Ikan adalah hewan yang hidup di air. Ikan berenang menggunakan siripnya. Ada ikan di laut, sungai, dan kolam. <br><br>📌 <em>"Di mana ikan tinggal?"</em></div>
+  </div>
+
+  <!-- WARNA -->
+  <div class="card" data-cat="warna">
+    <div class="card-inner">
+      <span class="card-emoji">🔴</span>
+      <div class="card-name">Merah</div>
+      <div class="cat-label">Warna</div>
+    </div>
+    <div class="card-back">Merah adalah warna. Tomat, apel, dan stroberi berwarna merah. Lampu merah artinya STOP! <br><br>📌 <em>"Sebutkan benda lain yang berwarna merah!"</em></div>
+  </div>
+
+  <div class="card" data-cat="warna">
+    <div class="card-inner">
+      <span class="card-emoji">💛</span>
+      <div class="card-name">Kuning</div>
+      <div class="cat-label">Warna</div>
+    </div>
+    <div class="card-back">Kuning adalah warna. Matahari dan pisang berwarna kuning. Warna kuning terlihat cerah dan ceria. <br><br>📌 <em>"Apa saja yang berwarna kuning di sekitarmu?"</em></div>
+  </div>
+
+  <div class="card" data-cat="warna">
+    <div class="card-inner">
+      <span class="card-emoji">💚</span>
+      <div class="card-name">Hijau</div>
+      <div class="cat-label">Warna</div>
+    </div>
+    <div class="card-back">Hijau adalah warna. Daun, rumput, dan sayuran banyak yang berwarna hijau. Lampu hijau artinya JALAN! <br><br>📌 <em>"Sebutkan benda hijau yang ada di kebun!"</em></div>
+  </div>
+
+  <!-- BENTUK -->
+  <div class="card" data-cat="bentuk">
+    <div class="card-inner">
+      <span class="card-emoji">🔵</span>
+      <div class="card-name">Lingkaran</div>
+      <div class="cat-label">Bentuk</div>
+    </div>
+    <div class="card-back">Lingkaran adalah bentuk bulat sempurna tanpa sudut. Contohnya: roda, uang koin, dan matahari. <br><br>📌 <em>"Temukan benda berbentuk lingkaran di rumah!"</em></div>
+  </div>
+
+  <div class="card" data-cat="bentuk">
+    <div class="card-inner">
+      <span class="card-emoji">🟥</span>
+      <div class="card-name">Persegi</div>
+      <div class="cat-label">Bentuk</div>
+    </div>
+    <div class="card-back">Persegi mempunyai 4 sisi yang sama panjang dan 4 sudut. Contohnya: ubin lantai, kotak mainan, dan papan tulis. <br><br>📌 <em>"Hitung sudut yang ada di persegi!"</em></div>
+  </div>
+
+  <div class="card" data-cat="bentuk">
+    <div class="card-inner">
+      <span class="card-emoji">🔺</span>
+      <div class="card-name">Segitiga</div>
+      <div class="cat-label">Bentuk</div>
+    </div>
+    <div class="card-back">Segitiga mempunyai 3 sisi dan 3 sudut. Contohnya: atap rumah, topi ulang tahun, dan irisan pizza. <br><br>📌 <em>"Berapa jumlah sudut segitiga?"</em></div>
+  </div>
+
+</div><!-- end grid -->
+
+<div class="footer">
+  ✨ Bahan Ajar — Agustina Mulalinda - 20251114030 &nbsp;|&nbsp; Klasifikasi Benda · Usia 4–5 Tahun
+</div>
+
+<script>
+  // ── TABS ──
+  const tabs = document.querySelectorAll('.tab-btn');
+  const cards = document.querySelectorAll('.card');
+  let activeFilter = 'semua';
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.cat;
+      let delay = 0;
+      cards.forEach(card => {
+        if (activeFilter === 'semua' || card.dataset.cat === activeFilter) {
+          card.classList.remove('hidden');
+          card.style.animationDelay = (delay++ * 60) + 'ms';
+          card.style.animation = 'none';
+          void card.offsetWidth; // reflow
+          card.style.animation = '';
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+      updateProgress();
+    });
+  });
+
+  // ── FLIP ──
+  const seen = new Set();
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('flipped');
+      seen.add(card);
+      updateProgress();
+    });
+  });
+
+  function updateProgress() {
+    const visible = [...cards].filter(c => !c.classList.contains('hidden'));
+    const seenVisible = visible.filter(c => seen.has(c));
+    document.getElementById('seen-count').textContent = seenVisible.length;
+    document.getElementById('total-count').textContent = visible.length;
+    const pct = visible.length ? (seenVisible.length / visible.length * 100) : 0;
+    document.getElementById('prog-fill').style.width = pct + '%';
+  }
+
+  // init
+  document.getElementById('total-count').textContent = cards.length;
+  document.getElementById('seen-count').textContent = 0;
+</script>
+</body>
+</html>
